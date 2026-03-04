@@ -18,7 +18,7 @@ from recommender import STRATEGIES, load_songs, recommend_songs
 # Table formatting helper for Challenge 4
 # ---------------------------------------------------------------------------
 
-COL_WIDTHS = {"rank": 3, "title": 28, "artist": 18, "score": 5, "reasons": 42}
+COL_WIDTHS = {"rank": 3, "title": 28, "artist": 18, "score": 5, "reasons": 50}
 
 
 def _make_divider(char="-") -> str:
