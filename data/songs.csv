@@ -1,21 +1,21 @@
-id,title,artist,genre,mood,energy,tempo_bpm,valence,danceability,acousticness
-1,Sunrise City,Neon Echo,pop,happy,0.82,118,0.84,0.79,0.18
-2,Midnight Coding,LoRoom,lofi,chill,0.42,78,0.56,0.62,0.71
-3,Storm Runner,Voltline,rock,intense,0.91,152,0.48,0.66,0.10
-4,Library Rain,Paper Lanterns,lofi,chill,0.35,72,0.60,0.58,0.86
-5,Gym Hero,Max Pulse,pop,intense,0.93,132,0.77,0.88,0.05
-6,Spacewalk Thoughts,Orbit Bloom,ambient,chill,0.28,60,0.65,0.41,0.92
-7,Coffee Shop Stories,Slow Stereo,jazz,relaxed,0.37,90,0.71,0.54,0.89
-8,Night Drive Loop,Neon Echo,synthwave,moody,0.75,110,0.49,0.73,0.22
-9,Focus Flow,LoRoom,lofi,focused,0.40,80,0.59,0.60,0.78
-10,Rooftop Lights,Indigo Parade,indie pop,happy,0.76,124,0.81,0.82,0.35
-11,Desert Caravan,Saffron Dunes,world,reflective,0.46,96,0.44,0.55,0.63
-12,Glacier Bloom,Northfield Post,classical,serene,0.22,68,0.38,0.21,0.97
-13,Neon Market,Metro Kintsugi,house,energetic,0.88,126,0.73,0.92,0.12
-14,Red Dust Revival,Trailbound,country,nostalgic,0.52,104,0.58,0.57,0.41
-15,Midnight Coup,Black Sigil,hip hop,gritty,0.69,92,0.31,0.81,0.18
-16,Emerald Lagoon,Isla Tide,reggae,laid-back,0.57,84,0.66,0.74,0.59
-17,Circuit Prayer,Silver Null,industrial,aggressive,0.95,138,0.20,0.52,0.06
-18,Paper Moons,Juniper Vale,folk,yearning,0.33,76,0.47,0.49,0.88
-19,Aftermath Radio,Static Theatre,metal,defiant,0.97,170,0.28,0.44,0.04
-20,Velvet Sermon,Noir Church,blues,soulful,0.48,88,0.62,0.63,0.72
+id,title,artist,genre,mood,energy,tempo_bpm,valence,danceability,acousticness,popularity,release_decade,mood_tags
+1,Sunrise City,Neon Echo,pop,happy,0.82,118,0.84,0.79,0.18,88,2020,"euphoric,uplifting,sunny"
+2,Midnight Coding,LoRoom,lofi,chill,0.42,78,0.56,0.62,0.71,72,2020,"dreamy,relaxed,peaceful"
+3,Storm Runner,Voltline,rock,intense,0.91,152,0.48,0.66,0.10,65,1990,"aggressive,driving,powerful"
+4,Library Rain,Paper Lanterns,lofi,chill,0.35,72,0.60,0.58,0.86,60,2010,"dreamy,nostalgic,peaceful"
+5,Gym Hero,Max Pulse,pop,intense,0.93,132,0.77,0.88,0.05,91,2010,"motivating,powerful,euphoric"
+6,Spacewalk Thoughts,Orbit Bloom,ambient,chill,0.28,60,0.65,0.41,0.92,45,2000,"ethereal,dreamy,introspective"
+7,Coffee Shop Stories,Slow Stereo,jazz,relaxed,0.37,90,0.71,0.54,0.89,54,1970,"nostalgic,mellow,soothing"
+8,Night Drive Loop,Neon Echo,synthwave,moody,0.75,110,0.49,0.73,0.22,78,2010,"atmospheric,dark,nostalgic"
+9,Focus Flow,LoRoom,lofi,focused,0.40,80,0.59,0.60,0.78,68,2020,"productive,calm,relaxed"
+10,Rooftop Lights,Indigo Parade,indie pop,happy,0.76,124,0.81,0.82,0.35,83,2010,"uplifting,euphoric,sunny"
+11,Desert Caravan,Saffron Dunes,world,reflective,0.46,96,0.44,0.55,0.63,42,2000,"nostalgic,introspective,wistful"
+12,Glacier Bloom,Northfield Post,classical,serene,0.22,68,0.38,0.21,0.97,38,2000,"tranquil,ethereal,peaceful"
+13,Neon Market,Metro Kintsugi,house,energetic,0.88,126,0.73,0.92,0.12,76,1990,"euphoric,driving,energetic"
+14,Red Dust Revival,Trailbound,country,nostalgic,0.52,104,0.58,0.57,0.41,57,2000,"nostalgic,wistful,reminiscent"
+15,Midnight Coup,Black Sigil,hip hop,gritty,0.69,92,0.31,0.81,0.18,70,2000,"urban,raw,aggressive"
+16,Emerald Lagoon,Isla Tide,reggae,laid-back,0.57,84,0.66,0.74,0.59,49,1980,"groovy,relaxed,easygoing"
+17,Circuit Prayer,Silver Null,industrial,aggressive,0.95,138,0.20,0.52,0.06,35,1990,"aggressive,fierce,intense"
+18,Paper Moons,Juniper Vale,folk,yearning,0.33,76,0.47,0.49,0.88,44,1970,"melancholic,wistful,nostalgic"
+19,Aftermath Radio,Static Theatre,metal,defiant,0.97,170,0.28,0.44,0.04,63,2000,"rebellious,powerful,intense"
+20,Velvet Sermon,Noir Church,blues,soulful,0.48,88,0.62,0.63,0.72,51,1960,"emotional,heartfelt,nostalgic"

@@ -19,6 +19,10 @@ class Song:
     valence: float
     danceability: float
     acousticness: float
+    # Extended attributes for Challenge 1
+    popularity: int = 50               # 0–100 chart/stream popularity score
+    release_decade: int = 2000         # e.g. 1980, 1990, 2000, 2010, 2020
+    mood_tags: str = ""                # comma-separated detail tags, e.g. "euphoric,uplifting"
 
 
 @dataclass
@@ -38,6 +42,14 @@ class UserProfile:
     target_acousticness: float = 0.5
     tempo_min: float = 60.0
     tempo_max: float = 200.0
+    # New preference fields for extended attributes
+    min_popularity: int = 0            # minimum popularity threshold (0 = no filter)
+    preferred_decade: int = 0          # 0 = no preference; else e.g. 1990, 2010
+    preferred_mood_tags: List[str] = None  # e.g. ["nostalgic", "euphoric"]
+
+    def __post_init__(self):
+        if self.preferred_mood_tags is None:
+            self.preferred_mood_tags = []
 
 
 # ---------------------------------------------------------------------------
@@ -53,6 +65,10 @@ DEFAULT_STRATEGY = {
     "w_valence": 1.0,
     "w_dance": 0.9,
     "w_acoustic": 0.9,
+    # Extended attribute weights
+    "w_popularity": 0.5,       # reward for normalized popularity (0–1 → 0–0.5 pts)
+    "decade_bonus": 1.0,       # flat bonus when song's decade matches preferred_decade
+    "mood_tag_bonus": 0.6,     # bonus per matching detailed mood tag
 }
 
 #Challenge 2: Create Multiple Scoring Modes
@@ -67,6 +83,9 @@ STRATEGIES = {
         "w_valence": 0.8,
         "w_dance": 0.8,
         "w_acoustic": 0.8,
+        "w_popularity": 0.4,
+        "decade_bonus": 0.8,
+        "mood_tag_bonus": 0.4,
     },
     "mood_first": {
         "name": "mood_first",
@@ -77,6 +96,9 @@ STRATEGIES = {
         "w_valence": 1.0,
         "w_dance": 0.9,
         "w_acoustic": 0.9,
+        "w_popularity": 0.4,
+        "decade_bonus": 0.8,
+        "mood_tag_bonus": 1.2,  # mood tags matter more in mood_first
     },
     "energy_focused": {
         "name": "energy_focused",
@@ -87,6 +109,23 @@ STRATEGIES = {
         "w_valence": 0.7,
         "w_dance": 0.8,
         "w_acoustic": 0.7,
+        "w_popularity": 0.3,
+        "decade_bonus": 0.5,
+        "mood_tag_bonus": 0.3,
+    },
+    # New strategy: surfaces trending/popular songs from a preferred era
+    "trending_nostalgia": {
+        "name": "trending_nostalgia",
+        "genre_bonus": 1.0,
+        "mood_bonus": 1.0,
+        "w_energy": 0.8,
+        "w_tempo": 0.7,
+        "w_valence": 0.8,
+        "w_dance": 0.8,
+        "w_acoustic": 0.7,
+        "w_popularity": 1.5,    # heavily rewards popular songs
+        "decade_bonus": 2.0,    # large bonus for matching the preferred decade
+        "mood_tag_bonus": 0.8,
     },
 }
 
@@ -150,6 +189,33 @@ def _score_song_dict(user_prefs: Dict, song: Dict, strategy: Dict = DEFAULT_STRA
     score += tempo_pts
     reasons.append(f"tempo closeness (+{tempo_pts:.2f})")
 
+    # --- Extended attribute scoring ---
+
+    # Popularity: normalized (0–100 → 0.0–1.0) weighted reward.
+    # Songs with higher popularity get more points; w_popularity scales the ceiling.
+    w_pop = strategy.get("w_popularity", 0.5)
+    popularity_pts = (song.get("popularity", 50) / 100.0) * w_pop
+    score += popularity_pts
+    reasons.append(f"popularity {song.get('popularity', 50)}/100 (+{popularity_pts:.2f})")
+
+    # Release decade: flat bonus when the song's decade matches the user's preference.
+    preferred_decade = user_prefs.get("preferred_decade", 0)
+    if preferred_decade and song.get("release_decade", 0) == preferred_decade:
+        decade_bonus = strategy.get("decade_bonus", 1.0)
+        score += decade_bonus
+        reasons.append(f"{preferred_decade}s era match (+{decade_bonus:.1f})")
+
+    # Mood tags: each overlapping tag between song and user preferences earns a bonus.
+    # Formula: score += mood_tag_bonus * number_of_matching_tags
+    song_tags_raw = song.get("mood_tags", "")
+    song_tags = {t.strip() for t in song_tags_raw.split(",") if t.strip()}
+    user_tags = set(user_prefs.get("preferred_mood_tags", []))
+    matching_tags = song_tags & user_tags
+    if matching_tags:
+        tag_bonus = strategy.get("mood_tag_bonus", 0.6) * len(matching_tags)
+        score += tag_bonus
+        reasons.append(f"mood tags {{{', '.join(sorted(matching_tags))}}} (+{tag_bonus:.2f})")
+
     return score, reasons
 
 
@@ -165,6 +231,9 @@ def _profile_to_dict(user: UserProfile) -> Dict:
         "target_tempo": user.target_tempo,
         "tempo_min": user.tempo_min,
         "tempo_max": user.tempo_max,
+        "min_popularity": user.min_popularity,
+        "preferred_decade": user.preferred_decade,
+        "preferred_mood_tags": list(user.preferred_mood_tags),
     }
 
 
@@ -181,6 +250,9 @@ def _song_to_dict(song: Song) -> Dict:
         "valence": song.valence,
         "danceability": song.danceability,
         "acousticness": song.acousticness,
+        "popularity": song.popularity,
+        "release_decade": song.release_decade,
+        "mood_tags": song.mood_tags,
     }
 
 
@@ -245,6 +317,10 @@ def load_songs(csv_path: str) -> List[Dict]:
                 "valence": float(row["valence"]),
                 "danceability": float(row["danceability"]),
                 "acousticness": float(row["acousticness"]),
+                # Extended attributes (graceful fallback if column is absent)
+                "popularity": int(row["popularity"]) if "popularity" in row else 50,
+                "release_decade": int(row["release_decade"]) if "release_decade" in row else 2000,
+                "mood_tags": row["mood_tags"] if "mood_tags" in row else "",
             }
             songs.append(song)
 
