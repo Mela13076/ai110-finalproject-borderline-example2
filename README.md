@@ -17,11 +17,7 @@ Replace this paragraph with your own summary of what your version does.
 
 ## How The System Works
 
-- How does your `Recommender` compute a score for each song
-- How do you choose which songs to recommend
-
-
-Real-world recommendation systems analyze user behavior and content attributes to predict what a user will enjoy next. This project simulates a **content-based recommendation approach** by building a user profile from preferred song features and comparing it against available songs. Rather than tracking listening history across users (collaborative filtering), it focuses purely on audio attributes — making recommendations explainable and transparent.
+Real-world recommendation systems like Spotify or Apple Music analyze user behavior and content attributes to predict what a user will enjoy next. This project simulates a **content-based recommendation approach** by building a user profile from preferred song features (genre, mood, etc.) and comparing it against available songs. Rather than tracking listening history across users (collaborative filtering), it focuses purely on audio attributes — making recommendations explainable and transparent.
 
 The system uses features from `data/songs.csv` including `genre`, `mood`, `energy`, `tempo_bpm`, `valence`, `danceability`, and `acousticness`.
 
@@ -83,25 +79,28 @@ You can add more tests in `tests/test_recommender.py`.
 
 ## Experiments You Tried
 
-Use this section to document the experiments you ran. For example:
+**Multiple Scoring Strategies (Challenge 2)**
+I created five strategies — `balanced`, `genre_first`, `mood_first`, `energy_focused`, and `trending_nostalgia` — by adjusting feature weights. Setting `genre_bonus` to 3.0 in `genre_first` caused the system to almost always surface songs from the user's preferred genre, even when mood or energy was a poor match. Dropping it to 0.5 in `energy_focused` let numeric similarity dominate, producing more genre-diverse results.
 
-- What happened when you changed the weight on genre from 2.0 to 0.5
-- What happened when you added tempo or valence to the score
-- How did your system behave for different types of users
+**Extended Attributes (Challenge 1)**
+Adding `popularity`, `release_decade`, and `mood_tags` to each song opened up richer scoring. The `trending_nostalgia` strategy heavily weights `w_popularity` (1.5) and `decade_bonus` (2.0), so running the `nineties_rave_fan` profile against it consistently surfaced high-popularity 1990s tracks even when their genre wasn't a direct match.
+
+**Diversity Penalty (Challenge 3)**
+Running the same profiles with `apply_diversity=True` noticeably changed results. The greedy selection loop penalizes repeated artists (−1.5) and genres (−0.5), so the top-5 list for a pop-heavy user shifted from five near-identical pop songs to a spread across pop, indie, and R&B. The trade-off is that individual scores drop slightly when diversity kicks in.
+
+**Conflicting-Emotion Profile**
+Testing the `conflicting_emotions` profile (pop genre, sad mood, but high energy and danceability) revealed that the numeric similarity scores for energy and danceability often outweighed the mood bonus, causing upbeat pop tracks to rank higher than genuinely sad ones — a good illustration of how weight choices shape results.
 
 ---
 
 ## Limitations and Risks
 
-Summarize some limitations of your recommender.
-
-Examples:
-
-- It only works on a tiny catalog
-- It does not understand lyrics or language
-- It might over favor one genre or mood
-
-You will go deeper on this in your model card.
+- **Small, static catalog** — the system scores only the songs in `data/songs.csv`. It cannot discover or pull in new tracks, so recommendations become stale quickly.
+- **No listening history** — every session treats the user as brand-new. There is no learning from past skips, replays, or ratings, so the profile must be manually tuned.
+- **Genre and mood are exact strings** — "Pop" and "pop" would not match, and there is no concept of genre similarity (e.g., indie-pop vs. pop). A user who likes one sub-genre may get zero results for a close variant.
+- **Flat popularity reward** — all songs gain points proportional to their raw popularity score, which can unfairly disadvantage niche or independent artists regardless of how well their features match the user's taste.
+- **Fixed weights, no personalization loop** — the scoring weights are hand-tuned constants. In a real system, weights would be learned from user feedback; here they reflect the developer's assumptions and may not generalize.
+- **Mood-tag sparsity** — if most songs lack `mood_tags` entries, the tag-bonus feature contributes little and the extended scoring effectively reduces to the base features.
 
 ---
 

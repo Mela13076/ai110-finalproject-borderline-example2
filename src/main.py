@@ -92,7 +92,7 @@ def main() -> None:
     # -------------------------------------------------------------------------
     # Standard profiles (updated with new extended fields)
     # -------------------------------------------------------------------------
-    high_energy_pop = {
+    high_energy_pop = { #user profile for a high-energy pop fan who also values popularity and uplifting moods
         "favorite_genre": "pop",
         "favorite_mood": "happy",
         "target_energy": 0.85,
@@ -107,7 +107,7 @@ def main() -> None:
         "preferred_decade": 2010,
         "preferred_mood_tags": ["euphoric", "uplifting", "motivating"],
     }
-    chill_lofi = {
+    chill_lofi = { #user profile for a chill lofi listener who prefers calm moods and acoustic sounds, with no strong preference for popularity or era
         "favorite_genre": "lofi",
         "favorite_mood": "calm",
         "target_energy": 0.30,
@@ -122,7 +122,7 @@ def main() -> None:
         "preferred_decade": 2020,
         "preferred_mood_tags": ["dreamy", "peaceful", "relaxed"],
     }
-    deep_intense_rock = {
+    deep_intense_rock = { #user profile for a deep, intense rock fan who prioritizes energy and intensity over popularity, with a preference for aggressive moods and 90s rock
         "favorite_genre": "rock",
         "favorite_mood": "angry",
         "target_energy": 0.90,
