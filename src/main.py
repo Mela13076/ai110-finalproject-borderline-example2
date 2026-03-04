@@ -9,7 +9,72 @@ You will implement the functions in recommender.py:
 - recommend_songs
 """
 
+import textwrap
+
 from recommender import STRATEGIES, load_songs, recommend_songs
+
+
+# ---------------------------------------------------------------------------
+# Table formatting helper
+# ---------------------------------------------------------------------------
+
+COL_WIDTHS = {"rank": 3, "title": 28, "artist": 18, "score": 5, "reasons": 42}
+
+
+def _make_divider(char="-") -> str:
+    parts = [char * (w + 2) for w in COL_WIDTHS.values()]
+    return "+" + "+".join(parts) + "+"
+
+
+def _make_row(rank: str, title: str, artist: str, score: str, reasons: str) -> list[str]:
+    """Return one or more lines for a table row, wrapping long fields."""
+    title_lines   = textwrap.wrap(title,   COL_WIDTHS["title"])   or [""]
+    artist_lines  = textwrap.wrap(artist,  COL_WIDTHS["artist"])  or [""]
+    reasons_lines = textwrap.wrap(reasons, COL_WIDTHS["reasons"]) or [""]
+
+    n = max(len(title_lines), len(artist_lines), len(reasons_lines))
+    title_lines   += [""] * (n - len(title_lines))
+    artist_lines  += [""] * (n - len(artist_lines))
+    reasons_lines += [""] * (n - len(reasons_lines))
+
+    lines = []
+    for i in range(n):
+        r  = rank  if i == 0 else ""
+        sc = score if i == 0 else ""
+        lines.append(
+            "| {rank:<{rw}} | {title:<{tw}} | {artist:<{aw}} | {score:<{sw}} | {reasons:<{esw}} |".format(
+                rank=r,    rw=COL_WIDTHS["rank"],
+                title=title_lines[i],   tw=COL_WIDTHS["title"],
+                artist=artist_lines[i], aw=COL_WIDTHS["artist"],
+                score=sc,  sw=COL_WIDTHS["score"],
+                reasons=reasons_lines[i], esw=COL_WIDTHS["reasons"],
+            )
+        )
+    return lines
+
+
+def print_recommendations_table(profile: dict, recommendations: list, label: str = "") -> None:
+    """Print recommendations as a formatted ASCII table."""
+    genre  = profile["favorite_genre"]
+    decade = profile.get("preferred_decade") or "any"
+    tags   = profile.get("preferred_mood_tags") or []
+
+    print(f"\nTop {len(recommendations)} for genre='{genre}' | decade={decade} | tags={tags}:")
+    if label:
+        print(f"  [{label}]")
+
+    divider = _make_divider()
+    header_lines = _make_row("#", "Title", "Artist", "Score", "Reasons")
+
+    print(divider)
+    for line in header_lines:
+        print(line)
+    print(_make_divider("="))
+
+    for i, (song, score, explanation) in enumerate(recommendations, 1):
+        for line in _make_row(str(i), song["title"], song["artist"], f"{score:.2f}", explanation):
+            print(line)
+        print(divider)
 
 
 def main() -> None:
@@ -149,11 +214,7 @@ def main() -> None:
     print(f"{'====' * 10}")
     for profile in standard_profiles:
         recommendations = recommend_songs(profile, songs, k=5, strategy=strategy)
-        print(f"\nTop 5 for genre='{profile['favorite_genre']}' | decade={profile['preferred_decade'] or 'any'} | tags={profile['preferred_mood_tags']}:")
-        for song, score, explanation in recommendations:
-            print(f"  {song['title']} by {song['artist']} — Score: {score:.2f}")
-            print(f"  Because: {explanation}")
-        print("----" * 10)
+        print_recommendations_table(profile, recommendations)
 
     # -------------------------------------------------------------------------
     # Run new profiles under "trending_nostalgia" to highlight the new features
@@ -165,11 +226,7 @@ def main() -> None:
     print(f"{'====' * 10}")
     for profile in [nineties_rave_fan, nostalgic_vibes]:
         recommendations = recommend_songs(profile, songs, k=5, strategy=nostalgia_strategy)
-        print(f"\nTop 5 for genre='{profile['favorite_genre']}' | decade={profile['preferred_decade']} | tags={profile['preferred_mood_tags']}:")
-        for song, score, explanation in recommendations:
-            print(f"  {song['title']} by {song['artist']} — Score: {score:.2f}")
-            print(f"  Because: {explanation}")
-        print("----" * 10)
+        print_recommendations_table(profile, recommendations)
 
 
     '''-------------------------------------------------------------------------
@@ -195,11 +252,7 @@ def main() -> None:
     for profile in standard_profiles:
         # Challenge 3: pass apply_diversity=True to activate the penalty logic
         recommendations = recommend_songs(profile, songs, k=5, strategy=strategy, apply_diversity=True)
-        print(f"\nTop 5 (diverse) for genre='{profile['favorite_genre']}' | decade={profile['preferred_decade'] or 'any'} | tags={profile['preferred_mood_tags']}:")
-        for song, score, explanation in recommendations:
-            print(f"  {song['title']} by {song['artist']} — Score: {score:.2f}")
-            print(f"  Because: {explanation}")
-        print("----" * 10)
+        print_recommendations_table(profile, recommendations, label="diversity penalty applied")
 
 
 if __name__ == "__main__":
