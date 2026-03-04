@@ -69,6 +69,11 @@ DEFAULT_STRATEGY = {
     "w_popularity": 0.5,       # reward for normalized popularity (0–1 → 0–0.5 pts)
     "decade_bonus": 1.0,       # flat bonus when song's decade matches preferred_decade
     "mood_tag_bonus": 0.6,     # bonus per matching detailed mood tag
+    # Challenge 3: Diversity Penalty — subtracted from a song's effective score when
+    # its artist or genre is already present in the top recommendations list, preventing
+    # the same artist or genre from dominating results.
+    "diversity_artist_penalty": 1.5,   # penalty when song's artist is already selected
+    "diversity_genre_penalty": 0.5,    # penalty when song's genre is already selected
 }
 
 #Challenge 2: Create Multiple Scoring Modes
@@ -86,6 +91,9 @@ STRATEGIES = {
         "w_popularity": 0.4,
         "decade_bonus": 0.8,
         "mood_tag_bonus": 0.4,
+        # Challenge 3: Diversity Penalty weights for this strategy
+        "diversity_artist_penalty": 1.5,
+        "diversity_genre_penalty": 0.5,
     },
     "mood_first": {
         "name": "mood_first",
@@ -99,6 +107,9 @@ STRATEGIES = {
         "w_popularity": 0.4,
         "decade_bonus": 0.8,
         "mood_tag_bonus": 1.2,  # mood tags matter more in mood_first
+        # Challenge 3: Diversity Penalty weights for this strategy
+        "diversity_artist_penalty": 1.5,
+        "diversity_genre_penalty": 0.5,
     },
     "energy_focused": {
         "name": "energy_focused",
@@ -112,6 +123,9 @@ STRATEGIES = {
         "w_popularity": 0.3,
         "decade_bonus": 0.5,
         "mood_tag_bonus": 0.3,
+        # Challenge 3: Diversity Penalty weights for this strategy
+        "diversity_artist_penalty": 1.5,
+        "diversity_genre_penalty": 0.5,
     },
     # New strategy: surfaces trending/popular songs from a preferred era
     "trending_nostalgia": {
@@ -126,6 +140,9 @@ STRATEGIES = {
         "w_popularity": 1.5,    # heavily rewards popular songs
         "decade_bonus": 2.0,    # large bonus for matching the preferred decade
         "mood_tag_bonus": 0.8,
+        # Challenge 3: Diversity Penalty weights for this strategy
+        "diversity_artist_penalty": 1.5,
+        "diversity_genre_penalty": 0.5,
     },
 }
 
@@ -327,19 +344,83 @@ def load_songs(csv_path: str) -> List[Dict]:
     return songs
 
 
-def recommend_songs(user_prefs: Dict, songs: List[Dict], k: int = 5, strategy: Dict = DEFAULT_STRATEGY) -> List[Tuple[Dict, float, str]]:
+def recommend_songs(
+    user_prefs: Dict,
+    songs: List[Dict],
+    k: int = 5,
+    strategy: Dict = DEFAULT_STRATEGY,
+    apply_diversity: bool = False,
+) -> List[Tuple[Dict, float, str]]:
     """
     Functional implementation of the recommendation logic.
     Required by src/main.py
 
     Returns a list of (song_dict, score, explanation) tuples, ranked best-first.
-    """
-    scored = []
 
+    Challenge 3 — Diversity Penalty:
+    When apply_diversity=True, songs are selected greedily rather than by a
+    straight sort.  Before each pick, any candidate whose artist is already
+    represented in the selected list has its effective score reduced by
+    strategy["diversity_artist_penalty"], and any candidate whose genre is
+    already represented is reduced by strategy["diversity_genre_penalty"].
+    This prevents a single artist or genre from dominating the top results
+    while still surfacing the highest-quality diverse recommendations.
+    """
+    # Score every song once using the standard scoring function
+    scored: List[Tuple[Dict, float, List[str]]] = []
     for song in songs:
         score, reasons = _score_song_dict(user_prefs, song, strategy)
-        explanation = ", ".join(reasons)
-        scored.append((song, score, explanation))
+        scored.append((song, score, reasons))
 
     scored.sort(key=lambda x: x[1], reverse=True)
-    return scored[:k]
+
+    if not apply_diversity:
+        # Standard path: return the k highest-scoring songs with no diversity check
+        return [(song, score, ", ".join(reasons)) for song, score, reasons in scored[:k]]
+
+    # Challenge 3: Diversity Penalty — greedy selection that penalizes repeated
+    # artists and genres so the final list represents a variety of sources.
+    artist_penalty = strategy.get("diversity_artist_penalty", 1.5)
+    genre_penalty = strategy.get("diversity_genre_penalty", 0.5)
+
+    selected: List[Tuple[Dict, float, str]] = []
+    selected_artists: set = set()
+    selected_genres: set = set()
+    remaining = list(scored)   # mutable working copy
+
+    while len(selected) < k and remaining:
+        # Find the candidate with the highest *effective* score after applying
+        # diversity penalties for artists/genres already in the selected list.
+        best_idx = 0
+        best_effective = float("-inf")
+
+        for i, (song, score, _) in enumerate(remaining):
+            effective = score
+            # Challenge 3: subtract artist penalty if artist already picked
+            if song["artist"] in selected_artists:
+                effective -= artist_penalty
+            # Challenge 3: subtract genre penalty if genre already picked
+            if song["genre"] in selected_genres:
+                effective -= genre_penalty
+            if effective > best_effective:
+                best_effective = effective
+                best_idx = i
+
+        song, _, reasons = remaining.pop(best_idx)
+
+        # Build explanation, appending penalty notes so results are transparent
+        penalty_notes = []
+        if song["artist"] in selected_artists:
+            penalty_notes.append(f"artist repeat penalty (-{artist_penalty:.1f})")
+        if song["genre"] in selected_genres:
+            penalty_notes.append(f"genre repeat penalty (-{genre_penalty:.1f})")
+
+        explanation = ", ".join(reasons)
+        if penalty_notes:
+            explanation += " | diversity penalties: " + ", ".join(penalty_notes)
+
+        selected_artists.add(song["artist"])
+        selected_genres.add(song["genre"])
+        selected.append((song, best_effective, explanation))
+
+    return selected

@@ -172,5 +172,35 @@ def main() -> None:
         print("----" * 10)
 
 
+    '''-------------------------------------------------------------------------
+    Challenge 3: Diversity Penalty
+    Run the same standard profiles again, this time with apply_diversity=True.
+    The recommender now uses greedy selection: after each pick, any remaining
+    candidate whose artist is already in the list is penalized by
+    diversity_artist_penalty, and any whose genre is already present is
+    penalized by diversity_genre_penalty. This ensures the top-5 results
+    come from a variety of artists and genres rather than being dominated by
+    a single source.
+    
+    Prompt rule implemented:
+      "If a song's artist is already present in the current top
+       recommendations list, subtract diversity_artist_penalty from its
+       effective score before selection. If its genre is already present,
+       subtract diversity_genre_penalty. Always select the candidate with
+       the highest effective score next."
+    -------------------------------------------------------------------------'''
+    print(f"\n{'====' * 10}")
+    print(f"  CHALLENGE 3: DIVERSITY PENALTY  —  strategy: '{mode}'")
+    print(f"{'====' * 10}")
+    for profile in standard_profiles:
+        # Challenge 3: pass apply_diversity=True to activate the penalty logic
+        recommendations = recommend_songs(profile, songs, k=5, strategy=strategy, apply_diversity=True)
+        print(f"\nTop 5 (diverse) for genre='{profile['favorite_genre']}' | decade={profile['preferred_decade'] or 'any'} | tags={profile['preferred_mood_tags']}:")
+        for song, score, explanation in recommendations:
+            print(f"  {song['title']} by {song['artist']} — Score: {score:.2f}")
+            print(f"  Because: {explanation}")
+        print("----" * 10)
+
+
 if __name__ == "__main__":
     main()
