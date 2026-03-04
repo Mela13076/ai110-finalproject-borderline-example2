@@ -17,17 +17,32 @@ Replace this paragraph with your own summary of what your version does.
 
 ## How The System Works
 
-Explain your design in plain language.
-
-Some prompts to answer:
-
-- What features does each `Song` use in your system
-  - For example: genre, mood, energy, tempo
-- What information does your `UserProfile` store
 - How does your `Recommender` compute a score for each song
 - How do you choose which songs to recommend
 
-You can include a simple diagram or bullet list if helpful.
+
+Real-world recommendation systems analyze user behavior and content attributes to predict what a user will enjoy next. This project simulates a **content-based recommendation approach** by building a user profile from preferred song features and comparing it against available songs. Rather than tracking listening history across users (collaborative filtering), it focuses purely on audio attributes — making recommendations explainable and transparent.
+
+The system uses features from `data/songs.csv` including `genre`, `mood`, `energy`, `tempo_bpm`, `valence`, `danceability`, and `acousticness`.
+
+### Algorithm Recipe
+
+Each song is scored against the user's target preferences using the following logic:
+
+- **Genre match** → bonus points
+- **Mood match** → bonus points  
+- **Numeric features** (energy, valence, danceability, acousticness, normalized tempo) → scored by closeness using `1 - abs(song_value - target_value)`
+
+Songs are ranked by total score, and the highest-scoring songs are recommended. This rewards similarity to the user's preferences rather than simply favoring higher or lower values.
+
+### Song and UserProfile Features
+
+- `Song`: genre, mood, energy, tempo_bpm, valence, danceability, acousticness
+- `UserProfile`: target values for each of the above features, used to score and rank candidate songs
+
+### Potential Biases
+
+Because this recommender prioritizes genre and numeric similarity, it may over-recommend songs from the user’s preferred genre and under-recommend tracks from other genres that still match the user’s mood or energy level. The system also relies on predefined feature weights, which can limit discovery and reinforce existing listening patterns instead of encouraging exploration.
 
 ---
 
