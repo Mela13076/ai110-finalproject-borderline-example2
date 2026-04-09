@@ -12,6 +12,7 @@ You will implement the functions in recommender.py:
 import textwrap
 
 from recommender import STRATEGIES, load_songs, recommend_songs
+from evaluator import run_evaluation
 
 
 # ---------------------------------------------------------------------------
@@ -253,6 +254,44 @@ def main() -> None:
         # Challenge 3: pass apply_diversity=True to activate the penalty logic
         recommendations = recommend_songs(profile, songs, k=5, strategy=strategy, apply_diversity=True)
         print_recommendations_table(profile, recommendations, label="diversity penalty applied")
+
+
+    # -------------------------------------------------------------------------
+    # Reliability Evaluation:
+    # Attach expected outcomes to the existing user profiles and verify that
+    # the recommender's top result matches for each one.
+    # -------------------------------------------------------------------------
+
+    # Intentionally conflicting profile: says "classical" but all numeric
+    # preferences (high energy, fast tempo, low acousticness) point to rock/metal.
+    # The +2.0 genre bonus is not enough to overcome the numeric mismatch,
+    # so the top result will NOT be classical — this case is expected to FAIL.
+    classical_wrong_vibe = {
+        "favorite_genre": "classical",
+        "favorite_mood": "intense",
+        "target_energy": 0.92,        # classical song has energy=0.22
+        "target_tempo": 155,          # classical song has tempo=68
+        "target_valence": 0.3,
+        "target_danceability": 0.6,
+        "target_acousticness": 0.05,  # classical song has acousticness=0.97
+        "tempo_min": tempo_min,
+        "tempo_max": tempo_max,
+        "min_popularity": 0,
+        "preferred_decade": 0,
+        "preferred_mood_tags": [],
+    }
+
+    eval_cases = [
+        {"label": "high_energy_pop",    "profile": high_energy_pop,    "expected_genre": "pop",  "expected_decade": None},
+        {"label": "chill_lofi",         "profile": chill_lofi,         "expected_genre": "lofi", "expected_decade": None},
+        {"label": "deep_intense_rock",  "profile": deep_intense_rock,  "expected_genre": "rock", "expected_decade": None},
+        {"label": "conflicting_emotions","profile": conflicting_emotions,"expected_genre": "pop", "expected_decade": None},
+        {"label": "genre_only_bias",    "profile": genre_only_bias,    "expected_genre": "jazz", "expected_decade": None},
+        {"label": "nineties_rave_fan",  "profile": nineties_rave_fan,  "expected_genre": None,   "expected_decade": 1990},
+        {"label": "nostalgic_vibes",       "profile": nostalgic_vibes,       "expected_genre": "folk",      "expected_decade": None},
+        {"label": "classical_wrong_vibe",  "profile": classical_wrong_vibe,  "expected_genre": "classical", "expected_decade": None},
+    ]
+    run_evaluation(songs, eval_cases)
 
 
 if __name__ == "__main__":
