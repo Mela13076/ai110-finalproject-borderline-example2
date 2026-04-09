@@ -30,7 +30,7 @@ The evaluation prints pass/fail results and an overall accuracy score to help id
 5. Run evaluation tests
 6. Print pass/fail results
 
-
+---
 
 ## Setup
 
@@ -48,12 +48,36 @@ python main.py
 
 
 
+## Example Interaction
+
+User Profile:
+
+```
+favorite_genre = pop
+target_energy = 0.8
+```
+
+Output:
+
+```
+Sunrise City - Score: 2.84
+Because: genre match, energy is close
+```
+
+Evaluation:
+
+```
+[PASS] Pop Fan
+Accuracy: 1/1
+```
+
+
 
 ## Testing Summary
 
 The evaluation harness tests multiple user profiles and checks if recommendations match expected results. Most profiles passed, but some failed when numeric features outweighed genre matching. This showed the scoring weights could affect recommendation behavior.
 
-
+---
 
 
 
